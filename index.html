@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Registration - DVD Kurang Laku</title>
+    <style>
+        :root {
+            --color-background-primary: #0f172a;
+            --color-background-secondary: #1e293b;
+            --color-background-info: rgba(56, 189, 248, 0.1);
+            --color-border-primary: #38bdf8;
+            --color-border-secondary: #334155;
+            --color-border-tertiary: #1e293b;
+            --color-text-primary: #f8fafc;
+            --color-text-secondary: #94a3b8;
+            --color-text-tertiary: #64748b;
+            --color-text-info: #38bdf8;
+            --color-text-success: #4ade80;
+            --color-text-danger: #fb7185;
+            --color-background-success: rgba(74, 222, 128, 0.1);
+            --color-background-danger: rgba(251, 113, 133, 0.1);
+            --border-radius-lg: 12px;
+            --border-radius-md: 8px;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: #020617;
+            font-family: var(--font-sans);
+            color: var(--color-text-primary);
+            padding: 2rem 1rem;
+        }
+
+        .wrap {
+            background: var(--color-background-primary);
+            border: 1px solid var(--color-border-secondary);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            max-width: 680px;
+            margin: 0 auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-head {
+            padding: 2rem;
+            background: linear-gradient(to bottom right, #1e293b, #0f172a);
+            border-bottom: 1px solid var(--color-border-secondary);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .form-head-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--color-background-info);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .form-head h2 { font-size: 18px; font-weight: 600; color: #fff; }
+        .form-head p { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+
+        .section { padding: 1.5rem 2rem; border-bottom: 1px solid var(--color-border-secondary); }
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--color-text-info);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-label::after { content: ''; flex: 1; height: 1px; background: var(--color-border-secondary); }
+
+        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .span2 { grid-column: span 2; }
+
+        .field { display: flex; flex-direction: column; gap: 6px; }
+        .field label { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); }
+        .req { color: var(--color-text-danger); margin-left: 2px; }
+
+        .field input, .field select, .field textarea {
+            font-family: inherit;
+            font-size: 14px;
+            background: var(--color-background-secondary);
+            border: 1px solid var(--color-border-secondary);
+            border-radius: var(--border-radius-md);
+            padding: 10px 14px;
+            color: var(--color-text-primary);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .field input:focus, .field select:focus, .field textarea:focus {
+            border-color: var(--color-text-info);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+            background: #1e293b;
+        }
+
+        .hint { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+        .err { font-size: 11px; color: var(--color-text-danger); display: none; margin-top: 4px; }
+
+        .field.invalid input, .field.invalid select { border-color: var(--color-text-danger); background: var(--color-background-danger); }
+        .field.invalid .err { display: block; }
+        .field.valid input, .field.valid select { border-color: var(--color-text-success); }
+
+        .tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .tier-opt {
+            position: relative;
+            border: 1px solid var(--color-border-secondary);
+            border-radius: var(--border-radius-md);
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--color-background-secondary);
+            text-align: center;
+        }
+        .tier-opt:hover { border-color: var(--color-text-secondary); }
+        .tier-opt.selected {
+            border: 2px solid var(--color-text-info);
+            background: var(--color-background-info);
+        }
+        .tier-opt input { display: none; }
+        .tier-icon { font-size: 24px; margin-bottom: 10px; display: block; }
+        .tier-name { font-size: 14px; font-weight: 700; color: #fff; }
+        .tier-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 6px; line-height: 1.4; }
+
+        .sys-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 1.5rem 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid var(--color-border-secondary);
+        }
+        .sys-field { display: flex; flex-direction: column; gap: 4px; }
+        .sys-label { font-size: 11px; color: var(--color-text-tertiary); font-weight: 500; }
+        .id-chip {
+            font-family: 'Monaco', monospace;
+            font-size: 13px;
+            background: #020617;
+            border: 1px solid var(--color-border-secondary);
+            border-radius: 6px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .badge-ok { font-size: 10px; color: var(--color-text-success); text-transform: uppercase; font-weight: 700; }
+
+        .form-foot { padding: 1.5rem 2rem; display: flex; align-items: center; gap: 12px; }
+        .btn-submit {
+            padding: 12px 28px;
+            border-radius: var(--border-radius-md);
+            border: none;
+            background: var(--color-text-info);
+            color: #020617;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s ease, opacity 0.2s;
+        }
+        .btn-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-clear {
+            padding: 12px 20px;
+            border-radius: var(--border-radius-md);
+            border: 1px solid var(--color-border-secondary);
+            background: transparent;
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .db-note { margin-left: auto; font-size: 11px; color: var(--color-text-tertiary); display: flex; align-items: center; gap: 5px; }
+        .db-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-text-success); }
+
+        .banner {
+            margin: 1.5rem 2rem 0;
+            border-radius: var(--border-radius-md);
+            padding: 14px;
+            background: var(--color-background-success);
+            border: 1px solid var(--color-text-success);
+            color: var(--color-text-success);
+            display: none;
+            animation: slideDown 0.3s ease-out;
+            font-size: 13px;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="form-head">
+    <div class="form-head-icon">
+      <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="var(--color-text-info)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <div>
+      <h2>New member registration</h2>
+      <p>Fields marked <span style="color:var(--color-text-danger)">*</span> are required</p>
+    </div>
+  </div>
+
+  <div id="banner" class="banner"></div>
+
+  <div class="section">
+    <div class="section-label">Personal details</div>
+    <div class="grid2">
+      <div class="field span2" id="f-name">
+        <label>Full legal name <span class="req">*</span></label>
+        <input type="text" id="name" placeholder="e.g. Budi Santoso" oninput="val('name')" />
+        <span class="err">Please enter the member's full name.</span>
+      </div>
+      <div class="field" id="f-email">
+        <label>Email address <span class="req">*</span></label>
+        <input type="email" id="email" placeholder="budi@email.com" oninput="val('email')" />
+        <span class="hint">Used as login ID</span>
+        <span class="err">Enter a valid email address.</span>
+      </div>
+      <div class="field" id="f-phone">
+        <label>Mobile phone <span class="req">*</span></label>
+        <input type="tel" id="phone" placeholder="+628123456789" oninput="val('phone')" />
+        <span class="err">Enter a valid number starting with +.</span>
+      </div>
+      <div class="field span2">
+        <label>Home address</label>
+        <textarea id="address" placeholder="Street, city, postal code"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Identity verification</div>
+    <div class="grid2">
+      <div class="field" id="f-idtype">
+        <label>ID type <span class="req">*</span></label>
+        <select id="idtype" onchange="val('idtype')">
+          <option value="">— select —</option>
+          <option>KTP (national ID)</option>
+          <option>SIM (driver licence)</option>
+          <option>Passport</option>
+          <option>Student card</option>
+        </select>
+        <span class="err">Please select an ID type.</span>
+      </div>
+      <div class="field" id="f-idnum">
+        <label>ID number <span class="req">*</span></label>
+        <input type="text" id="idnum" placeholder="16-digit number" oninput="val('idnum')" />
+        <span class="err">Please enter the ID number.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="border-bottom:none">
+    <div class="section-label">Membership tier</div>
+    <div class="tier-grid">
+      <label class="tier-opt selected" onclick="selTier(this,'Basic')">
+        <input type="radio" name="tier" value="Basic" checked />
+        <span class="tier-icon">📼</span>
+        <span class="tier-name">Basic</span>
+        <div class="tier-desc">Up to 2 DVDs at a time</div>
+      </label>
+      <label class="tier-opt" onclick="selTier(this,'Silver')">
+        <input type="radio" name="tier" value="Silver" />
+        <span class="tier-icon">🥈</span>
+        <span class="tier-name">Silver</span>
+        <div class="tier-desc">Up to 4 DVDs, 5% discount</div>
+      </label>
+      <label class="tier-opt" onclick="selTier(this,'Gold')">
+        <input type="radio" name="tier" value="Gold" />
+        <span class="tier-icon">🥇</span>
+        <span class="tier-name">Gold</span>
+        <div class="tier-desc">Unlimited DVDs, 10% discount</div>
+      </label>
+    </div>
+  </div>
+
+  <div class="sys-row">
+    <div class="sys-field">
+      <div class="sys-label">Member ID</div>
+      <div class="id-chip"><span id="member-id">MBR-00043</span><span class="badge-ok">Available</span></div>
+    </div>
+    <div class="sys-field">
+      <div class="sys-label">Join date</div>
+      <div class="id-chip"><span id="join-date"></span></div>
+    </div>
+  </div>
+
+  <div class="form-foot">
+    <button class="btn-submit" onclick="submitForm()">Register member</button>
+    <button class="btn-clear" onclick="clearForm()">Clear</button>
+    <span class="db-note"><span class="db-dot"></span>D1: Members DB</span>
+  </div>
+</div>
+
+<script>
+var selT='Basic';
+function pad(n){return n<10?'0'+n:n}
+var d=new Date();
+document.getElementById('join-date').textContent=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+
+function selTier(el,t){
+  selT=t;
+  document.querySelectorAll('.tier-opt').forEach(function(o){o.classList.remove('selected')});
+  el.classList.add('selected');
+}
+
+var rules={
+  name:function(v){return v.trim().length>=2},
+  email:function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())},
+  phone:function(v){return /^\+\d{7,15}$/.test(v.trim())},
+  idtype:function(v){return v!==''},
+  idnum:function(v){return v.trim().length>=4}
+};
+
+function val(id){
+  var el=document.getElementById(id);
+  var f=document.getElementById('f-'+id);
+  var ok=rules[id](el.value);
+  f.classList.toggle('valid',ok);
+  f.classList.toggle('invalid',!ok&&el.value!=='');
+  return ok;
+}
+
+function submitForm(){
+  var fields=['name','email','phone','idtype','idnum'];
+  var ok=true;
+  fields.forEach(function(id){
+    var el=document.getElementById(id);
+    var f=document.getElementById('f-'+id);
+    if(!rules[id](el.value)){f.classList.add('invalid');f.classList.remove('valid');ok=false;}
+  });
+  if(!ok)return;
+  var name=document.getElementById('name').value.trim();
+  var mid=document.getElementById('member-id').textContent;
+  var b=document.getElementById('banner');
+  b.innerHTML='Member <strong>'+name+'</strong> registered successfully — ID <strong>'+mid+'</strong>.';
+  b.style.display='block';
+  setTimeout(function(){
+    document.getElementById('member-id').textContent='MBR-'+String(Math.floor(Math.random()*90000)+10000).padStart(5,'0');
+  },500);
+}
+
+function clearForm(){
+  ['name','email','phone','address','idnum'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('idtype').value='';
+  ['name','email','phone','idtype','idnum'].forEach(function(id){
+    var f=document.getElementById('f-'+id);
+    f.classList.remove('valid','invalid');
+  });
+  selTier(document.querySelectorAll('.tier-opt')[0],'Basic');
+  document.getElementById('banner').style.display='none';
+}
+</script>
+</body>
+</html>
